@@ -13,6 +13,7 @@ import { UnitsView } from './components/UnitsView';
 import { OnboardingView } from './components/OnboardingView';
 import { QuickTranslatorWidget } from './components/QuickTranslatorWidget';
 import { FLASHCARDS, LESSONS } from './data/lessonsData';
+import { UI_TRANSLATIONS } from './data/uiTranslations';
 import { SpeechService } from './services/speechService';
 import { AITutorEngine } from './services/aiTutorEngine';
 
@@ -36,6 +37,7 @@ function getAccountStorageKey(email) {
 function createFreshState(name = 'Student', email = '') {
   return {
     onboardingCompleted: false,
+    uiLang: 'en',
     profile: {
       name,
       email,
@@ -162,6 +164,9 @@ export default function App() {
   }, [appState.audioSettings.ruVoice, appState.audioSettings.enVoice, appState.apiConfig]);
 
   const dark = appState.darkMode;
+  const uiLang = appState.uiLang || 'en';
+  const t = UI_TRANSLATIONS[uiLang] || UI_TRANSLATIONS.en;
+  const setUiLang = (lang) => setAppState((prev) => ({ ...prev, uiLang: lang }));
   const allCards = useMemo(() => [...FLASHCARDS, ...(appState.customCards || [])], [appState.customCards]);
   const totalLessonsCount = LESSONS.length;
   const completedCount = appState.completedLessonIds.length;
@@ -301,15 +306,15 @@ export default function App() {
   };
 
   const navItems = [
-    { id: 'home', label: 'Home', icon: 'Home' },
-    { id: 'units', label: 'Units & Tenses', icon: 'Sparkles' },
-    { id: 'tutor', label: 'AI Tutor', icon: 'Mic' },
-    { id: 'translator', label: 'Translator', icon: 'Languages' },
-    { id: 'courses', label: 'Courses', icon: 'BookOpen' },
-    { id: 'practice', label: 'Practice', icon: 'CheckCircle' },
-    { id: 'vocabulary', label: 'Vocabulary', icon: 'Layers' },
-    { id: 'progress', label: 'Progress', icon: 'BarChart' },
-    { id: 'profile', label: 'Profile', icon: 'User' }
+    { id: 'home', label: t.nav.home, icon: 'Home' },
+    { id: 'units', label: t.nav.units, icon: 'Sparkles' },
+    { id: 'tutor', label: t.nav.tutor, icon: 'Mic' },
+    { id: 'translator', label: t.nav.translator, icon: 'Languages' },
+    { id: 'courses', label: t.nav.courses, icon: 'BookOpen' },
+    { id: 'practice', label: t.nav.practice, icon: 'CheckCircle' },
+    { id: 'vocabulary', label: t.nav.vocabulary, icon: 'Layers' },
+    { id: 'progress', label: t.nav.progress, icon: 'BarChart' },
+    { id: 'profile', label: t.nav.profile, icon: 'User' }
   ];
 
   const handleAuthSuccess = ({ name, email, remember }) => {
@@ -381,7 +386,7 @@ export default function App() {
               <Icon name="BookOpen" className="w-6 h-6" />
             </div>
             <div className="font-extrabold text-sm leading-tight gold-text">Russian AI</div>
-            <div className={`text-xs font-semibold ${dark ? 'text-amber-100/80' : 'text-slate-600'}`}>English Tutor</div>
+            <div className={`text-xs font-semibold ${dark ? 'text-amber-100/80' : 'text-slate-600'}`}>{t.brandSub}</div>
           </button>
 
           {/* Vertical Navigation Links */}
@@ -414,15 +419,15 @@ export default function App() {
           <div className="w-9 h-9 mx-auto rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center mb-2">
             <Icon name="Crown" className="w-5 h-5" />
           </div>
-          <div className="font-extrabold text-xs gold-text">Upgrade to Premium</div>
+          <div className="font-extrabold text-xs gold-text">{t.upgradeTitle}</div>
           <p className={`text-[10px] mt-1 leading-relaxed ${dark ? 'text-stone-400' : 'text-slate-600'}`}>
-            Unlock HD AI Voice &amp; OpenAI / Gemini API tutor!
+            {t.upgradeDesc}
           </p>
           <button
             onClick={() => setActiveTab('profile')}
             className="gold-btn mt-3 w-full py-2 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center gap-1"
           >
-            <span>Go Premium</span>
+            <span>{t.goPremium}</span>
             <Icon name="ArrowRight" className="w-3 h-3" />
           </button>
         </div>
@@ -452,7 +457,7 @@ export default function App() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search anything..."
+              placeholder={t.searchPlaceholder}
               className={`w-full pl-10 pr-12 py-2 rounded-full text-xs border focus:outline-none focus:ring-2 focus:ring-amber-400/50 ${dark
                 ? 'bg-[#141419] border-amber-500/15 text-stone-200 placeholder-stone-500'
                 : 'bg-white border-amber-200 text-slate-800'
@@ -463,8 +468,32 @@ export default function App() {
             </span>
           </form>
 
-          {/* Right Utilities: Quick Translator, Theme, Bell, User Profile Pill */}
-          <div className="flex items-center gap-2.5 ml-auto relative">
+          {/* Right Utilities: Page Language Switcher (EN | UZ | RU), Quick Translator, Theme, Bell, Profile */}
+          <div className="flex items-center gap-2 ml-auto relative">
+            {/* Instant Page Language Switcher */}
+            <div className={`inline-flex items-center p-0.5 rounded-full border ${dark ? 'bg-[#141419] border-amber-400/35' : 'bg-white border-amber-300'}`}>
+              {[
+                { code: 'en', label: 'EN' },
+                { code: 'uz', label: 'UZ' },
+                { code: 'ru', label: 'RU' }
+              ].map((lang) => (
+                <button
+                  key={lang.code}
+                  onClick={() => setUiLang(lang.code)}
+                  title={`Sayt tili: ${lang.label}`}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold transition ${
+                    uiLang === lang.code
+                      ? 'gold-btn'
+                      : dark
+                      ? 'text-stone-300 hover:text-amber-300'
+                      : 'text-slate-600 hover:text-amber-800'
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+
             <QuickTranslatorWidget
               dark={dark}
               appState={appState}
@@ -497,10 +526,10 @@ export default function App() {
 
             {showNotifications && (
               <div className={`absolute right-0 top-12 w-72 rounded-2xl p-4 border shadow-2xl z-50 ${dark ? 'bg-[#141419] border-amber-400/30' : 'bg-white border-amber-200'}`}>
-                <div className="font-extrabold text-xs text-amber-400 mb-2">Уведомления</div>
+                <div className="font-extrabold text-xs text-amber-400 mb-2">{t.notifications}</div>
                 <div className="space-y-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-amber-500/10">🔥 Серия обучения: <strong>{appState.streakDays} дней</strong> подряд!</div>
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10">🎯 Урок дня готов: <strong>{dailyLesson.enTitle}</strong></div>
+                  <div className="p-2.5 rounded-xl bg-amber-500/10">{t.streakNotice(appState.streakDays)}</div>
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10">{t.dailyNotice(dailyLesson.enTitle)}</div>
                 </div>
               </div>
             )}
@@ -522,7 +551,7 @@ export default function App() {
               title="Выйти (Login / Register)"
               className={`px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition ${dark ? 'bg-[#141419] border-amber-500/20 text-amber-300 hover:bg-amber-400/15' : 'bg-white border-amber-200 text-amber-800 hover:bg-amber-50'}`}
             >
-              Sign Out
+              <span>{t.signOut}</span>
             </button>
           </div>
         </header>
@@ -549,6 +578,7 @@ export default function App() {
           {activeTab === 'home' && (
             <HomeView
               dark={dark}
+              t={t.home}
               appState={appState}
               overallProgress={overallProgress}
               completedCount={completedCount}
