@@ -245,7 +245,7 @@ function LessonRunner({ dark, lesson, isCompleted, audioRate, onBack, onComplete
 }
 
 export function CoursesView({
-  dark, appState, levelFilter, setLevelFilter, skillFilter, setSkillFilter,
+  dark, t, appState, levelFilter, setLevelFilter, skillFilter, setSkillFilter,
   activeLesson, setActiveLesson, markLessonComplete, openTutorWithPrompt
 }) {
   if (activeLesson) {
@@ -273,9 +273,9 @@ export function CoursesView({
     <div className="space-y-5 animate-fade-in">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold gold-text">Курсы и уроки английского</h1>
+          <h1 className="text-3xl font-extrabold gold-text">{t.title}</h1>
           <p className={`text-sm mt-1 ${dark ? 'text-stone-400' : 'text-slate-600'}`}>
-            Объяснения на русском, озвучка носителя и интерактивные упражнения.
+            {t.subtitle}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -285,7 +285,7 @@ export function CoursesView({
               onClick={() => setLevelFilter(lvl)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition ${levelFilter === lvl ? 'gold-btn' : dark ? 'bg-[#14141a] border border-amber-500/20 text-stone-300' : 'bg-white border border-amber-200 text-slate-700'}`}
             >
-              {lvl === 'ALL' ? 'Все уровни' : lvl}
+              {lvl === 'ALL' ? t.allLevels : lvl}
             </button>
           ))}
         </div>
@@ -293,7 +293,7 @@ export function CoursesView({
 
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setSkillFilter('ALL')} className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${skillFilter === 'ALL' ? 'gold-btn' : dark ? 'bg-white/5 text-stone-400 hover:text-amber-200' : 'bg-amber-50 text-amber-900'}`}>
-          Все навыки
+          {t.allSkills}
         </button>
         {SKILL_CATEGORIES.map((cat) => (
           <button
@@ -329,7 +329,7 @@ export function CoursesView({
               <div className="mt-6 pt-4 border-t border-amber-500/15 flex items-center justify-between">
                 <span className={`text-xs font-semibold ${dark ? 'text-stone-400' : 'text-slate-500'}`}>⏱ {lesson.duration} • +{lesson.xp} XP</span>
                 <button onClick={() => setActiveLesson(lesson)} className="gold-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold">
-                  <span>{done ? 'Повторить' : 'Начать урок'}</span>
+                  <span>{done ? t.repeatLesson : t.startLesson}</span>
                   <Icon name="ArrowRight" className="w-3.5 h-3.5" />
                 </button>
               </div>

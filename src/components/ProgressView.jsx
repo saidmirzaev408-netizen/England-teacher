@@ -3,8 +3,8 @@ import { Icon } from './Icons';
 import { ProgressRing } from './ProgressRing';
 import { LESSONS, SKILL_CATEGORIES } from '../data/lessonsData';
 
-export function ProgressView({ dark, appState, setAppState, overallProgress, completedCount, totalLessonsCount, allCardsCount }) {
-  const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+export function ProgressView({ dark, t, appState, setAppState, overallProgress, completedCount, totalLessonsCount, allCardsCount }) {
+  const days = t.days;
   const maxMin = Math.max(40, ...appState.weeklyMinutes);
 
   const toggleGoal = (id) => {
@@ -24,18 +24,18 @@ export function ProgressView({ dark, appState, setAppState, overallProgress, com
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
-        <h1 className="text-3xl font-extrabold gold-text">Статистика и прогресс</h1>
+        <h1 className="text-3xl font-extrabold gold-text">{t.title}</h1>
         <p className={`text-sm mt-1 ${dark ? 'text-stone-400' : 'text-slate-600'}`}>
-          Отслеживайте ежедневные цели, время практики и рост по 6 навыкам английского.
+          {t.subtitle}
         </p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Пройдено уроков', value: `${completedCount} / ${totalLessonsCount}`, icon: 'BookOpen' },
-          { label: 'Серия дней (Streak)', value: `${appState.streakDays} дней 🔥`, icon: 'Flame' },
-          { label: 'Изучено слов', value: `${appState.masteredCardIds.length} / ${allCardsCount}`, icon: 'Layers' },
-          { label: 'Время практики', value: `${appState.practiceMinutes} мин`, icon: 'Trophy' }
+          { label: t.kpiLessons, value: `${completedCount} / ${totalLessonsCount}`, icon: 'BookOpen' },
+          { label: t.kpiStreak, value: `${appState.streakDays} 🔥`, icon: 'Flame' },
+          { label: t.kpiWords, value: `${appState.masteredCardIds.length} / ${allCardsCount}`, icon: 'Layers' },
+          { label: t.kpiTime, value: `${appState.practiceMinutes} min`, icon: 'Trophy' }
         ].map((kpi, i) => (
           <div key={i} className={`p-5 rounded-[24px] ${dark ? 'luxury-card-dark' : 'bg-white border border-amber-200 shadow-sm'}`}>
             <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 flex items-center justify-center mb-3">
@@ -51,11 +51,11 @@ export function ProgressView({ dark, appState, setAppState, overallProgress, com
         <div className={`lg:col-span-7 p-6 rounded-[24px] ${dark ? 'luxury-card-dark' : 'bg-white border border-amber-200 shadow-sm'}`}>
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-lg font-extrabold">Активность за неделю</h2>
-              <p className={`text-xs ${dark ? 'text-stone-400' : 'text-slate-500'}`}>Минуты практики английского по дням</p>
+              <h2 className="text-lg font-extrabold">{t.weeklyTitle}</h2>
+              <p className={`text-xs ${dark ? 'text-stone-400' : 'text-slate-500'}`}>{t.weeklySub}</p>
             </div>
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300">
-              Цель: {appState.profile.dailyGoalMinutes} мин/день
+              {t.dailyGoalBadge(appState.profile.dailyGoalMinutes)}
             </span>
           </div>
           <div className="h-52 flex items-end justify-between gap-3 pt-4">
@@ -75,11 +75,11 @@ export function ProgressView({ dark, appState, setAppState, overallProgress, com
         </div>
 
         <div className={`lg:col-span-5 p-6 rounded-[24px] ${dark ? 'luxury-card-dark' : 'bg-white border border-amber-200 shadow-sm'}`}>
-          <h2 className="text-lg font-extrabold mb-4">Цели на сегодня</h2>
+          <h2 className="text-lg font-extrabold mb-4">{t.todayGoals}</h2>
           <div className="flex items-center gap-5 mb-5">
             <ProgressRing percent={overallProgress} size={96} stroke={9} darkMode={dark} />
             <div>
-              <div className="font-bold text-sm">Общий прогресс курса</div>
+              <div className="font-bold text-sm">{t.courseProgress}</div>
               <div className={`text-xs mt-1 ${dark ? 'text-stone-400' : 'text-slate-500'}`}>
                 Отличный темп на уровне {appState.profile.level}!
               </div>
@@ -103,7 +103,7 @@ export function ProgressView({ dark, appState, setAppState, overallProgress, com
       </div>
 
       <div className={`p-6 rounded-[24px] ${dark ? 'luxury-card-dark' : 'bg-white border border-amber-200 shadow-sm'}`}>
-        <h2 className="text-lg font-extrabold mb-5">Прогресс по 6 навыкам английского</h2>
+        <h2 className="text-lg font-extrabold mb-5">{t.skillsTitle}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {skillStats.map((sk) => (
             <div key={sk.id} className="space-y-2">

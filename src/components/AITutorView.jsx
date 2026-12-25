@@ -4,7 +4,7 @@ import { AITeacherAvatar } from './AITeacherAvatar';
 import { SpeechService } from '../services/speechService';
 
 export function AITutorView({
-  dark, appState, setAppState, chatMessages, setChatMessages, chatInput, setChatInput,
+  dark, t, appState, setAppState, chatMessages, setChatMessages, chatInput, setChatInput,
   handleSendChat, aiMode, setAiMode, micLang, setMicLang, isListening, interimSpeech,
   speechError, isSpeaking, isThinking, toggleVoiceMic, speakAIMessage, stopSpeaking
 }) {
@@ -30,9 +30,9 @@ export function AITutorView({
         <div className="text-center">
           <div className="flex items-center justify-between mb-4">
             <span className={`px-3 py-1 rounded-full text-[11px] font-bold border ${dark ? 'bg-amber-400/15 border-amber-400/30 text-amber-300' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
-              ★ AI Voice Teacher
+              {t.badge}
             </span>
-            <span className="text-xs font-bold text-emerald-400">Level: {appState.profile.level}</span>
+            <span className="text-xs font-bold text-emerald-400">{t.level}: {appState.profile.level}</span>
           </div>
 
           <div className="py-3">
@@ -42,12 +42,12 @@ export function AITutorView({
           <h2 className="text-xl font-extrabold mt-2 gold-text">Анна AI</h2>
           <p className={`text-xs mt-1 ${dark ? 'text-stone-400' : 'text-slate-500'}`}>
             {isListening
-              ? '🎙️ Слушаю вас внимательно... Говорите!'
+              ? t.listeningHint
               : isSpeaking
-                ? '🔊 Анна объясняет и произносит фразы...'
+                ? t.speakingHint
                 : isThinking
-                  ? '✨ Подбираю лучшее объяснение...'
-                  : 'Нажмите на микрофон, чтобы говорить на русском или английском'}
+                  ? t.thinkingHint
+                  : t.idleHint}
           </p>
 
           <div className="mt-5 flex items-center justify-center gap-3">
@@ -57,7 +57,7 @@ export function AITutorView({
                 }`}
             >
               <Icon name={isListening ? 'MicOff' : 'Mic'} className="w-5 h-5" />
-              <span>{isListening ? 'Остановить запись' : 'Говорить в микрофон'}</span>
+              <span>{isListening ? t.micStop : t.micStart}</span>
             </button>
             {isSpeaking && (
               <button onClick={stopSpeaking} title="Остановить озвучку" className="p-3 rounded-full bg-amber-500/15 border border-amber-400/30 text-rose-400 hover:bg-rose-500 hover:text-white transition">
@@ -75,7 +75,7 @@ export function AITutorView({
 
           <div className={`mt-6 p-4 rounded-2xl border text-left space-y-3 ${dark ? 'bg-[#0e0e13] border-amber-500/15' : 'bg-amber-50/50 border-amber-200'}`}>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider opacity-70">Язык микрофона (STT)</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider opacity-70">{t.micLangLabel}</label>
               <div className="grid grid-cols-2 gap-2 mt-1.5">
                 <button
                   onClick={() => setMicLang('ru-RU')}
@@ -93,7 +93,7 @@ export function AITutorView({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider opacity-70">Режим общения ИИ</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider opacity-70">{t.aiModeLabel}</label>
               <div className="grid grid-cols-2 gap-2 mt-1.5">
                 <button
                   onClick={() => setAiMode('bilingual')}
@@ -111,7 +111,7 @@ export function AITutorView({
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-xs font-semibold">Авто-озвучка ответов</span>
+              <span className="text-xs font-semibold">{t.autoSpeak}</span>
               <button
                 onClick={() =>
                   setAppState((prev) => ({
@@ -133,18 +133,18 @@ export function AITutorView({
         <div className={`px-6 py-4 border-b flex items-center justify-between ${dark ? 'border-amber-500/15 bg-[#101015]' : 'border-amber-100 bg-amber-50/40'}`}>
           <div>
             <div className="font-extrabold text-base flex items-center gap-2">
-              <span>Интерактивный ИИ-чат</span>
+              <span>{t.chatTitle}</span>
               <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
                 {appState.apiConfig.provider === 'builtin' ? 'Smart AI Tutor' : appState.apiConfig.provider.toUpperCase()}
               </span>
             </div>
-            <div className={`text-xs ${dark ? 'text-stone-400' : 'text-slate-500'}`}>Живой диалог на английском + перевод на русский и полезные фразы</div>
+            <div className={`text-xs ${dark ? 'text-stone-400' : 'text-slate-500'}`}>{t.chatSub}</div>
           </div>
           <button
             onClick={() => setChatMessages(chatMessages.slice(0, 1))}
             className={`text-xs font-bold px-3.5 py-1.5 rounded-full border transition ${dark ? 'border-amber-500/25 text-amber-200 hover:bg-amber-500/10' : 'border-amber-200 hover:bg-white'}`}
           >
-            Очистить чат
+            {t.clearChat}
           </button>
         </div>
 
@@ -213,7 +213,7 @@ export function AITutorView({
                   <div className="flex items-center justify-between pt-1">
                     <button onClick={() => speakAIMessage(msg)} className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400 hover:underline">
                       <Icon name="Volume2" className="w-3.5 h-3.5" />
-                      <span>Озвучить EN + RU</span>
+                      <span>{t.listenBoth}</span>
                     </button>
                     <span className="text-[10px] opacity-50">{msg.time}</span>
                   </div>
@@ -224,7 +224,7 @@ export function AITutorView({
           {isThinking && (
             <div className="flex justify-start">
               <div className={`px-4 py-3 rounded-2xl text-xs font-semibold ${dark ? 'bg-[#17171f] text-amber-300' : 'bg-amber-50 text-amber-800'}`}>
-                Анна AI анализирует сообщение и готовит ответ...
+                {t.typing}
               </div>
             </div>
           )}
@@ -249,7 +249,7 @@ export function AITutorView({
             type="text"
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
-            placeholder="Напишите вопрос на русском или фразу на английском..."
+            placeholder={t.inputPlaceholder}
             className={`flex-1 px-4 py-3 rounded-full text-sm border focus:outline-none focus:ring-2 focus:ring-amber-400/50 ${dark ? 'bg-[#181820] border-amber-500/20 text-white placeholder-stone-500' : 'bg-amber-50/40 border-amber-200 text-slate-800'
               }`}
           />
@@ -258,7 +258,7 @@ export function AITutorView({
             disabled={isThinking || !chatInput.trim()}
             className="gold-btn px-5 py-3 rounded-full font-extrabold text-sm disabled:opacity-50 transition inline-flex items-center gap-2"
           >
-            <span>Отправить</span>
+            <span>{t.sendBtn}</span>
             <Icon name="Send" className="w-4 h-4" />
           </button>
         </form>

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Icon } from './Icons';
 import { SpeechService } from '../services/speechService';
 
-export function VocabularyView({ dark, appState, setAppState, allCards }) {
+export function VocabularyView({ dark, t, appState, setAppState, allCards }) {
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -53,14 +53,14 @@ export function VocabularyView({ dark, appState, setAppState, allCards }) {
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold gold-text">Словарь и флеш-карточки</h1>
+          <h1 className="text-3xl font-extrabold gold-text">{t.title}</h1>
           <p className={`text-sm mt-1 ${dark ? 'text-stone-400' : 'text-slate-600'}`}>
-            Изучено слов: <strong>{appState.masteredCardIds.length}</strong> из <strong>{allCards.length}</strong>. Нажмите на карточку, чтобы перевернуть.
+            {t.subtitle(appState.masteredCardIds.length, allCards.length)}
           </p>
         </div>
         <button onClick={() => setShowAddForm(!showAddForm)} className="gold-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold">
           <Icon name="Plus" className="w-4 h-4" />
-          <span>Добавить слово</span>
+          <span>{t.addWord}</span>
         </button>
       </div>
 
@@ -79,7 +79,7 @@ export function VocabularyView({ dark, appState, setAppState, allCards }) {
       <div className="flex flex-wrap gap-2">
         {['ALL', 'A1-A2', 'B1-B2', 'C1-C2'].map((lvl) => (
           <button key={lvl} onClick={() => { setLevelFilter(lvl); setCardIndex(0); setFlipped(false); }} className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${levelFilter === lvl ? 'gold-btn' : dark ? 'bg-white/5 text-stone-400' : 'bg-white border border-amber-200 text-slate-700'}`}>
-            {lvl === 'ALL' ? 'Все уровни' : lvl}
+            {lvl === 'ALL' ? t.allLevels : lvl}
           </button>
         ))}
       </div>
@@ -100,13 +100,13 @@ export function VocabularyView({ dark, appState, setAppState, allCards }) {
                 className="gold-btn mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold"
               >
                 <Icon name="Volume2" className="w-4 h-4" />
-                <span>Прослушать произношение</span>
+                <span>{t.listenPron}</span>
               </button>
-              <div className="mt-6 text-xs opacity-50">Нажмите на карточку, чтобы увидеть перевод</div>
+              <div className="mt-6 text-xs opacity-50">{t.flipHint}</div>
             </div>
 
             <div className={`absolute inset-0 backface-hidden rotate-y-180 rounded-[26px] p-8 flex flex-col items-center justify-center text-center ${dark ? 'luxury-card-dark' : 'bg-amber-50 border border-amber-300 shadow-lg'}`}>
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Перевод на русский</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">{t.translationLabel}</div>
               <div className="text-3xl sm:text-4xl font-extrabold mb-5">{current.ru}</div>
               <div className={`max-w-lg p-4 rounded-2xl border ${dark ? 'bg-[#0e0e13] border-amber-500/20' : 'bg-white border-amber-200'}`}>
                 <div className="font-bold text-sm text-amber-300">«{current.example}»</div>
@@ -117,7 +117,7 @@ export function VocabularyView({ dark, appState, setAppState, allCards }) {
                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:underline"
               >
                 <Icon name="Volume2" className="w-4 h-4" />
-                <span>Озвучить пример</span>
+                <span>{t.listenExample}</span>
               </button>
             </div>
           </div>
@@ -125,14 +125,14 @@ export function VocabularyView({ dark, appState, setAppState, allCards }) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button onClick={handlePrev} className={`px-4 py-2.5 rounded-full text-xs font-bold border ${dark ? 'border-amber-500/25 hover:bg-amber-500/10' : 'bg-white border-amber-200'}`}>← Предыдущая</button>
+        <button onClick={handlePrev} className={`px-4 py-2.5 rounded-full text-xs font-bold border ${dark ? 'border-amber-500/25 hover:bg-amber-500/10' : 'bg-white border-amber-200'}`}>{t.prev}</button>
         <div className="flex items-center gap-2.5">
-          <button onClick={handleNext} className={`px-4 py-2.5 rounded-full text-xs font-bold border ${dark ? 'border-amber-400/35 text-amber-300' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>Повторить позже</button>
+          <button onClick={handleNext} className={`px-4 py-2.5 rounded-full text-xs font-bold border ${dark ? 'border-amber-400/35 text-amber-300' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>{t.later}</button>
           <button onClick={toggleMastered} className={`px-5 py-2.5 rounded-full text-xs font-extrabold ${isMastered ? 'bg-emerald-600 text-white' : 'gold-btn'}`}>
-            {isMastered ? '✓ Изучено (Снять)' : 'Знаю это слово ✓'}
+            {isMastered ? t.knownRemove : t.know}
           </button>
         </div>
-        <button onClick={handleNext} className={`px-4 py-2.5 rounded-full text-xs font-bold border ${dark ? 'border-amber-500/25 hover:bg-amber-500/10' : 'bg-white border-amber-200'}`}>Следующая ({safeIndex + 1}/{deck.length}) →</button>
+        <button onClick={handleNext} className={`px-4 py-2.5 rounded-full text-xs font-bold border ${dark ? 'border-amber-500/25 hover:bg-amber-500/10' : 'bg-white border-amber-200'}`}>{t.next} ({safeIndex + 1}/{deck.length}) →</button>
       </div>
     </div>
   );

@@ -595,6 +595,7 @@ export default function App() {
           {activeTab === 'units' && (
             <UnitsView
               dark={dark}
+              t={t.units}
               appState={appState}
               setAppState={setAppState}
               openTutorWithPrompt={openTutorWithPrompt}
@@ -604,6 +605,7 @@ export default function App() {
           {activeTab === 'tutor' && (
             <AITutorView
               dark={dark}
+              t={t.tutor}
               appState={appState}
               setAppState={setAppState}
               chatMessages={chatMessages}
@@ -627,12 +629,13 @@ export default function App() {
           )}
 
           {activeTab === 'translator' && (
-            <TranslatorView dark={dark} appState={appState} setAppState={setAppState} />
+            <TranslatorView dark={dark} t={t.translator} appState={appState} setAppState={setAppState} />
           )}
 
           {activeTab === 'courses' && (
             <CoursesView
               dark={dark}
+              t={t.courses}
               appState={appState}
               levelFilter={courseLevelFilter}
               setLevelFilter={setCourseLevelFilter}
@@ -646,16 +649,17 @@ export default function App() {
           )}
 
           {activeTab === 'practice' && (
-            <PracticeView dark={dark} appState={appState} openTutorWithPrompt={openTutorWithPrompt} />
+            <PracticeView dark={dark} t={t.practice} appState={appState} openTutorWithPrompt={openTutorWithPrompt} />
           )}
 
           {activeTab === 'vocabulary' && (
-            <VocabularyView dark={dark} appState={appState} setAppState={setAppState} allCards={allCards} />
+            <VocabularyView dark={dark} t={t.vocabulary} appState={appState} setAppState={setAppState} allCards={allCards} />
           )}
 
           {activeTab === 'progress' && (
             <ProgressView
               dark={dark}
+              t={t.progress}
               appState={appState}
               setAppState={setAppState}
               overallProgress={overallProgress}
@@ -668,6 +672,7 @@ export default function App() {
           {activeTab === 'profile' && (
             <ProfileView
               dark={dark}
+              t={t.profile}
               appState={appState}
               setAppState={setAppState}
               onReset={() => {

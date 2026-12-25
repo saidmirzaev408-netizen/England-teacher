@@ -3,7 +3,7 @@ import { Icon } from './Icons';
 import { UNITS, CEFR_LEVELS, IRREGULAR_VERBS, TENSE_COMPARISON, TENSE_QUIZ } from '../data/unitsData';
 import { SpeechService } from '../services/speechService';
 
-export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) {
+export function UnitsView({ dark, t, appState, setAppState, openTutorWithPrompt }) {
   const [section, setSection] = useState('units'); // 'units' | 'tenses'
   const [selectedLevel, setSelectedLevel] = useState('ALL'); // 'ALL' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
   const [activeUnit, setActiveUnit] = useState(null);
@@ -84,9 +84,9 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 border border-amber-400/30 text-amber-300 mb-2">
             ★ All CEFR Levels: A1 • A2 • B1 • B2 • C1 • C2 ({UNITS.length} Units)
           </div>
-          <h1 className="text-3xl font-extrabold gold-text">A1–C2 Юниты (Таблица) &amp; Present / Past Simple</h1>
+          <h1 className="text-3xl font-extrabold gold-text">{t.title}</h1>
           <p className={`text-sm mt-1 ${dark ? 'text-stone-400' : 'text-slate-600'}`}>
-            Barcha darajalar bo‘yicha {UNITS.length} ta Unit (<strong>{memorizedIds.length} / {totalUnitWords}</strong> so‘z yodlandi) + <strong>Present Simple</strong> va <strong>Past Simple</strong>.
+            {t.subtitle(memorizedIds.length, totalUnitWords, UNITS.length)}
           </p>
         </div>
 
@@ -96,14 +96,14 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
             className={`px-4 py-2 rounded-full text-xs font-extrabold transition whitespace-nowrap ${section === 'units' ? 'gold-btn' : dark ? 'text-stone-300 hover:text-amber-200' : 'text-slate-700'
               }`}
           >
-            📋 A1–C2 Units ({UNITS.length})
+            {t.tabUnits(UNITS.length)}
           </button>
           <button
             onClick={() => { setSection('tenses'); setActiveUnit(null); }}
             className={`px-4 py-2 rounded-full text-xs font-extrabold transition whitespace-nowrap ${section === 'tenses' ? 'gold-btn' : dark ? 'text-stone-300 hover:text-amber-200' : 'text-slate-700'
               }`}
           >
-            ⚡ Present &amp; Past Simple
+            {t.tabTenses}
           </button>
         </div>
       </div>
@@ -127,7 +127,7 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
                         : 'bg-white border border-amber-200 text-slate-700 hover:bg-amber-50'
                     }`}
                 >
-                  {lvl === 'ALL' ? `Barchasi (${count})` : `${lvl} (${count} unit)`}
+                  {lvl === 'ALL' ? t.allLevels(count) : `${lvl} (${count} ${t.unitSuffix})`}
                 </button>
               );
             })}
@@ -139,12 +139,12 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
                 <Icon name="BookOpen" className="w-4 h-4 text-amber-400" />
                 <span>
                   {selectedLevel === 'ALL'
-                    ? `Barcha darajalar (A1–C2) — ${visibleUnits.length} ta Unit`
-                    : `${selectedLevel} daraja — 1-Unit → ${visibleUnits.length}-Unit`}
+                    ? t.tableHeaderAll(visibleUnits.length)
+                    : t.tableHeaderLevel(selectedLevel, visibleUnits.length)}
                 </span>
               </div>
               <span className="text-xs font-bold text-amber-400">
-                Umumiy progres: {Math.round((memorizedIds.length / Math.max(1, totalUnitWords)) * 100)}%
+                {t.overallProgress}: {Math.round((memorizedIds.length / Math.max(1, totalUnitWords)) * 100)}%
               </span>
             </div>
 
@@ -152,12 +152,12 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className={`text-[11px] uppercase tracking-wider border-b ${dark ? 'bg-black/40 border-amber-500/15 text-amber-300/85' : 'bg-amber-50/70 border-amber-200 text-amber-900'}`}>
-                    <th className="py-3.5 px-5 font-extrabold">№ / Unit</th>
-                    <th className="py-3.5 px-5 font-extrabold">Mavzu (EN / RU / UZ)</th>
-                    <th className="py-3.5 px-4 font-extrabold">Yo‘nalish</th>
-                    <th className="py-3.5 px-4 font-extrabold">Daraja</th>
-                    <th className="py-3.5 px-4 font-extrabold">Yodlash progresi</th>
-                    <th className="py-3.5 px-5 font-extrabold text-right">Amallar</th>
+                    <th className="py-3.5 px-5 font-extrabold">{t.colUnit}</th>
+                    <th className="py-3.5 px-5 font-extrabold">{t.colTopic}</th>
+                    <th className="py-3.5 px-4 font-extrabold">{t.colFocus}</th>
+                    <th className="py-3.5 px-4 font-extrabold">{t.colLevel}</th>
+                    <th className="py-3.5 px-4 font-extrabold">{t.colProgress}</th>
+                    <th className="py-3.5 px-5 font-extrabold text-right">{t.colActions}</th>
                   </tr>
                 </thead>
                 <tbody className={`divide-y text-sm ${dark ? 'divide-amber-500/10' : 'divide-amber-100'}`}>
@@ -177,7 +177,7 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
                             </span>
                             <div>
                               <div className="font-extrabold text-sm">{ordinalUz(unit.number)}</div>
-                              <div className={`text-[11px] ${dark ? 'text-stone-400' : 'text-slate-500'}`}>{unit.words.length} ta so‘z</div>
+                              <div className={`text-[11px] ${dark ? 'text-stone-400' : 'text-slate-500'}`}>{unit.words.length} {t.wordsCount}</div>
                             </div>
                           </div>
                         </td>
@@ -251,7 +251,7 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
               className="inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:underline"
             >
               <Icon name="ArrowLeft" className="w-4 h-4" />
-              <span>Barcha Unitlar jadvaliga qaytish</span>
+              <span>{t.backToUnits}</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -315,9 +315,9 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
                       <th className="py-3.5 px-4 font-extrabold">🇬🇧 English &amp; IPA</th>
                       <th className="py-3.5 px-4 font-extrabold">🇷🇺 Русский</th>
                       <th className="py-3.5 px-4 font-extrabold">🇺🇿 O‘zbekcha</th>
-                      <th className="py-3.5 px-4 font-extrabold">Misol (Example)</th>
-                      <th className="py-3.5 px-4 font-extrabold text-center">Ovoz</th>
-                      <th className="py-3.5 px-4 font-extrabold text-right">Holat</th>
+                      <th className="py-3.5 px-4 font-extrabold">{t.colExample}</th>
+                      <th className="py-3.5 px-4 font-extrabold text-center">{t.colAudio}</th>
+                      <th className="py-3.5 px-4 font-extrabold text-right">{t.colStatus}</th>
                     </tr>
                   </thead>
                   <tbody className={`divide-y text-xs sm:text-sm ${dark ? 'divide-amber-500/10' : 'divide-amber-100'}`}>
@@ -364,7 +364,7 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
                                   : dark ? 'bg-white/5 border-amber-400/30 text-amber-200 hover:bg-amber-400/15' : 'bg-amber-50 border-amber-300 text-amber-900'
                                 }`}
                             >
-                              {mastered ? '✓ Yodlandi' : 'Yodladim'}
+                              {mastered ? t.memorized : t.markMemorized}
                             </button>
                           </td>
                         </tr>
@@ -437,8 +437,8 @@ export function UnitsView({ dark, appState, setAppState, openTutorWithPrompt }) 
             {[
               { id: 'present', label: '1. Present Simple' },
               { id: 'past', label: '2. Past Simple' },
-              { id: 'compare', label: '3. Taqqoslash (Jadval)' },
-              { id: 'quiz', label: `4. Interaktiv Test (${TENSE_QUIZ.length} savol)` }
+              { id: 'compare', label: t.tenseCompare },
+              { id: 'quiz', label: t.tenseQuiz(TENSE_QUIZ.length) }
             ].map((t) => (
               <button
                 key={t.id}

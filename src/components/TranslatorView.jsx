@@ -3,7 +3,7 @@ import { Icon } from './Icons';
 import { LANGUAGES, PHRASEBOOK, translateText } from '../services/translatorService';
 import { SpeechService } from '../services/speechService';
 
-export function TranslatorView({ dark, appState, setAppState }) {
+export function TranslatorView({ dark, t, appState, setAppState }) {
   const [fromLang, setFromLang] = useState('ru');
   const [toLang, setToLang] = useState('uz');
   const [sourceText, setSourceText] = useState('');
@@ -120,9 +120,9 @@ export function TranslatorView({ dark, appState, setAppState }) {
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 border border-amber-400/30 text-amber-300 mb-2">
           🇷🇺 Русский ⇄ 🇬🇧 English ⇄ 🇺🇿 O&apos;zbekcha
         </div>
-        <h1 className="text-3xl font-extrabold gold-text">Переводчик / Tarjimon</h1>
+        <h1 className="text-3xl font-extrabold gold-text">{t.title}</h1>
         <p className={`text-sm mt-1 ${dark ? 'text-stone-400' : 'text-slate-600'}`}>
-          Мгновенный перевод между русским, английским и узбекским языками с озвучкой и добавлением в словарь.
+          {t.subtitle}
         </p>
       </div>
 
@@ -179,7 +179,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
                 <span className="text-xs font-bold opacity-75">{fromObj.flag} {fromObj.name}</span>
                 {sourceText && (
                   <button onClick={() => { setSourceText(''); setResult(null); }} className="text-xs opacity-60 hover:opacity-100">
-                    Очистить ✕
+                    {t.clear}
                   </button>
                 )}
               </div>
@@ -188,7 +188,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
                 value={sourceText}
                 onChange={(e) => setSourceText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) handleTranslate(); }}
-                placeholder="Введите текст на русском, английском или узбекском..."
+                placeholder={t.placeholder}
                 className="w-full bg-transparent resize-none text-base font-medium focus:outline-none"
               />
             </div>
@@ -206,7 +206,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
               </div>
 
               <button onClick={() => handleTranslate()} disabled={loading || !sourceText.trim()} className="gold-btn px-5 py-2.5 rounded-full text-xs font-extrabold disabled:opacity-50">
-                {loading ? 'Перевожу...' : 'Перевести / Tarjima'}
+                {loading ? t.translating : t.translateBtn}
               </button>
             </div>
           </div>
@@ -227,7 +227,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
               ) : result?.translated ? (
                 <div className="text-lg font-bold leading-relaxed">{result.translated}</div>
               ) : (
-                <div className="text-sm opacity-45 py-6">Здесь появится перевод... / Tarjima shu yerda chiqadi...</div>
+                <div className="text-sm opacity-45 py-6">{t.outputPlaceholder}</div>
               )}
             </div>
 
@@ -236,16 +236,16 @@ export function TranslatorView({ dark, appState, setAppState }) {
                 <div className="flex items-center gap-2">
                   <button onClick={() => SpeechService.speakText(result.translated, toObj.speechLang, appState.audioSettings.rate)} className="gold-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold">
                     <Icon name="Volume2" className="w-3.5 h-3.5" />
-                    <span>Озвучить</span>
+                    <span>{t.listen}</span>
                   </button>
                   <button onClick={handleCopy} className={`px-3.5 py-2 rounded-full text-xs font-bold border ${dark ? 'border-amber-400/25 bg-black/40 text-amber-200' : 'border-amber-300 bg-white'}`}>
-                    {copied ? 'Скопировано ✓' : 'Копировать'}
+                    {copied ? t.copied : t.copy}
                   </button>
                 </div>
 
                 <button onClick={handleSaveToFlashcards} disabled={savedToVocab} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-amber-300 bg-amber-400/15 border border-amber-400/30 hover:bg-amber-400/25 disabled:opacity-60">
                   <Icon name="Plus" className="w-3.5 h-3.5" />
-                  <span>{savedToVocab ? 'В словаре ✓' : 'В словарь'}</span>
+                  <span>{savedToVocab ? t.addedVocab : t.addVocab}</span>
                 </button>
               </div>
             )}
@@ -273,7 +273,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className={`lg:col-span-8 rounded-[24px] p-6 ${dark ? 'luxury-card-dark' : 'bg-white border border-amber-200 shadow-sm'}`}>
-          <h2 className="text-lg font-extrabold mb-4">Полезный разговорник (RU • EN • UZ)</h2>
+          <h2 className="text-lg font-extrabold mb-4">{t.phrasebookTitle}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {PHRASEBOOK.map((p, idx) => (
               <button
@@ -295,7 +295,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
 
         <div className={`lg:col-span-4 rounded-[24px] p-6 ${dark ? 'luxury-card-dark' : 'bg-white border border-amber-200 shadow-sm'}`}>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-extrabold">История переводов</h2>
+            <h2 className="text-lg font-extrabold">{t.historyTitle}</h2>
             {history.length > 0 && (
               <button onClick={() => { setHistory([]); localStorage.removeItem('tutor_translator_history'); }} className="text-xs text-rose-400 hover:underline font-semibold">
                 Очистить
@@ -303,7 +303,7 @@ export function TranslatorView({ dark, appState, setAppState }) {
             )}
           </div>
           {history.length === 0 ? (
-            <p className={`text-xs ${dark ? 'text-stone-400' : 'text-slate-500'}`}>Ваши последние переводы будут сохраняться здесь.</p>
+            <p className={`text-xs ${dark ? 'text-stone-400' : 'text-slate-500'}`}>{t.historyEmpty}</p>
           ) : (
             <div className="space-y-2.5">
               {history.map((item) => (
